@@ -61,3 +61,11 @@ jobs:
           path: _site
       - id: deployment
         uses: actions/deploy-pages@v5
+        continue-on-error: true
+      # GitHub Pages ची अधून-मधून येणारी अडचण ("Found 0 artifacts"): 30 सेकंदांनी एकदा पुन्हा प्रयत्न
+      - name: Retry Pages deploy once
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 30
+      - id: deployment_retry
+        if: steps.deployment.outcome == 'failure'
+        uses: actions/deploy-pages@v5
