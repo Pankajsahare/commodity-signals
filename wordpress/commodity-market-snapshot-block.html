@@ -1,0 +1,69 @@
+<!-- wp:html -->
+<style>
+#csnap{--bg:#ffffff;--card:#f6f8fb;--line:#dce3ec;--text:#14202e;--muted:#525f70;--up:#1759c2;--dn:#b84408;--accent-bg:#eef4ff;--accent-line:#c5dafc;
+  font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:var(--text);max-width:1120px;margin:0 auto;padding:16px}
+#csnap *{box-sizing:border-box}
+#csnap h1{font-size:clamp(22px,3vw,30px);line-height:1.2;margin:0 0 6px;color:var(--text)}
+#csnap h2{font-size:18px;margin:22px 0 8px;color:var(--text)}
+#csnap .mut{color:var(--muted);font-size:13px}
+#csnap .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+#csnap a.c,#csnap .c{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;text-decoration:none;color:inherit;transition:border-color .15s}
+#csnap a.c:hover{border-color:var(--up)}
+#csnap .c-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+#csnap .c b{display:block}#csnap .p{font-size:21px;font-weight:700;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+#csnap .up{color:var(--up);font-weight:600}#csnap .dn{color:var(--dn);font-weight:600}
+#csnap .spark{display:block;margin-top:6px;width:100%;max-width:120px;height:30px}
+#csnap .tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+#csnap table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+#csnap th,#csnap td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+#csnap th:first-child,#csnap td:first-child{text-align:left}
+#csnap th{background:var(--card);color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.35px}
+#csnap tr:last-child td{border-bottom:0}
+#csnap .cta{margin-top:20px;padding:14px 16px;border-radius:12px;background:var(--accent-bg);border:1px solid var(--accent-line)}
+#csnap a{color:var(--up)}
+#csnap .disc{margin-top:14px;font-size:12.5px;color:var(--muted)}
+#csnap .sk{height:110px;border-radius:12px;background:linear-gradient(90deg,#f0f3f7 25%,#e6ebf2 50%,#f0f3f7 75%);background-size:200% 100%;animation:csk 1.2s infinite}
+@keyframes csk{to{background-position:-200% 0}}
+</style>
+<div id="csnap" aria-live="polite">
+  <h1>NCDEX Agri Commodity Market Snapshot</h1>
+  <div class="mut">Loading latest official NCDEX bhavcopy data…</div>
+  <div class="grid" style="margin-top:14px"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
+</div>
+<script>
+(function(){
+  var BASE="https://pankajsahare.github.io/commodity-signals/";
+  var el=document.getElementById("csnap");
+  function esc(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  function fmt(n){return n==null?"—":Number(n).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2})}
+  function spark(vals,up){
+    if(!vals||vals.length<2)return"";
+    var w=120,h=30,p=3,lo=Math.min.apply(null,vals),hi=Math.max.apply(null,vals),sp=(hi-lo)||1;
+    var pts=vals.map(function(v,i){return(p+i*(w-2*p)/(vals.length-1)).toFixed(1)+","+(h-p-(v-lo)/sp*(h-2*p)).toFixed(1)}).join(" ");
+    return '<svg viewBox="0 0 '+w+' '+h+'" width="'+w+'" height="'+h+'" class="spark" aria-hidden="true"><polyline fill="none" stroke="'+(up?"#1759c2":"#b84408")+'" stroke-width="1.8" points="'+pts+'"/></svg>';
+  }
+  function chg(c){return c==null?'<span class="mut">—</span>':'<span class="'+(c>=0?"up":"dn")+'">'+(c>=0?"▲ +":"▼ ")+c.toFixed(2)+'%</span>'}
+  if("serviceWorker" in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})}).catch(function(){})}
+  var bucket=Math.floor(Date.now()/900000);
+  fetch(BASE+"public/index.json?v="+bucket).then(function(r){if(!r.ok)throw new Error("http");return r.json()}).then(function(s){
+    var by={};(s.commodities||[]).forEach(function(c){by[c.slug]=c});
+    var h='<h1>NCDEX Agri Commodity Market Snapshot</h1><div class="mut">Official end-of-day NCDEX bhavcopy · Trade date: <strong>'+esc(s.tradeDate)+'</strong> · <a href="expiry-calendar/">Expiry Calendar</a></div>';
+    Object.keys(s.categories||{}).forEach(function(cat){
+      h+='<h2>'+esc(cat)+'</h2><div class="grid">'+s.categories[cat].map(function(slug){
+        var r=by[slug];if(!r)return"";
+        var href=esc(r.slug?r.slug+"/":"#");
+        return '<a class="c" href="'+href+'"><div class="c-top"><div><b>'+esc(r.name)+'</b><span class="mut">'+esc(r.sym)+' · '+esc(r.unit)+'</span></div>'+chg(r.chgPct)+'</div><div class="p">₹'+fmt(r.price)+'</div><div class="mut">'+(r.spotPrice!=null?'Spot: ₹'+fmt(r.spotPrice)+' · '+esc(r.deliveryCentre):esc(r.deliveryCentre||"NCDEX"))+'</div>'+spark(r.sparkline,(r.chgPct||0)>=0)+'</a>';
+      }).join("")+'</div>';
+    });
+    if(s.expiries&&s.expiries.length){
+      h+='<h2>Upcoming Contract Expiries</h2><div class="tw"><table><thead><tr><th>Commodity</th><th>Delivery</th><th>Expiry</th><th>Days</th></tr></thead><tbody>'+s.expiries.slice(0,12).map(function(e){
+        return '<tr><td><a href="'+esc(e.slug?e.slug+"/":"#")+'">'+esc(e.name)+'</a></td><td>'+esc(e.deliveryCentre||"—")+'</td><td>'+esc(e.exp)+'</td><td>'+esc(e.daysToExp)+'d</td></tr>';
+      }).join("")+'</tbody></table></div>';
+    }
+    h+='<div class="cta">Want daily market updates? Join our Telegram channel <a href="https://t.me/saharewealth" target="_blank" rel="noopener noreferrer">t.me/saharewealth</a> or chat with us on <a href="https://wa.me/917264929001" target="_blank" rel="noopener noreferrer">WhatsApp</a>.</div>'+
+      '<p class="disc">Prices are end-of-day settlement data from the official NCDEX bhavcopy and may differ from live quotes. For information only — not a recommendation to buy or sell.</p>';
+    el.innerHTML=h;
+  }).catch(function(){el.innerHTML='<h1>NCDEX Agri Commodity Market Snapshot</h1><div class="mut">Data is temporarily unavailable. Please check back shortly.</div>'});
+})();
+</script>
+<!-- /wp:html -->

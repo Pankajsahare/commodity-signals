@@ -85,7 +85,7 @@ def closing():
     if ex:
         lines += ["", "⏳ Expiries this week: " + ", ".join("%s %s" % (e["name"], e["exp"][5:]) for e in ex)]
     lines += ["", "Data: MCX/NCDEX bhavcopy & global futures. For information only, not a recommendation.",
-              "https://www.advisor4u.in/"]
+              "https://www.advisor4u.in/commodity-market-snapshot/"]
     tg(channel_id(), "\n".join(lines))
 
 

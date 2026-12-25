@@ -326,6 +326,16 @@
   {
    "id": "GUARSEED",
    "name": "Guar Seed",
+   "slug": "guar-seed",
+   "category": "Guar Complex",
+   "aliases": [
+    "Guar Seed 10",
+    "Cluster Beans Seed",
+    "Gwar Seed"
+   ],
+   "deliveryCentre": "Jodhpur",
+   "seoTitle": "Guar Seed Price Today (NCDEX) — Futures, Spot & Expiry",
+   "about": "Guar Seed (Cluster Beans) futures on NCDEX benchmark India's arid-region oilseed and gum feedstock crop, primarily grown in Rajasthan, Gujarat, and Haryana. Pricing reflects monsoon progress, arrivals in Jodhpur and Bikaner mandis, and export demand for guar gum.",
    "sector": "Agri (NCDEX)",
    "exch": "NCDEX",
    "sym": "GUARSEED10",
@@ -337,6 +347,7 @@
      "10 t"
     ]
    ],
+   "verifyLot": true,
    "marginPct": 12,
    "session": "agri",
    "agmark": {
@@ -347,6 +358,16 @@
   {
    "id": "GUARGUM",
    "name": "Guar Gum",
+   "slug": "guar-gum",
+   "category": "Guar Complex",
+   "aliases": [
+    "Guar Gum 5",
+    "Guar Split",
+    "Gwar Gum"
+   ],
+   "deliveryCentre": "Jodhpur",
+   "seoTitle": "Guar Gum Price Today (NCDEX) — Futures, Spot & Expiry",
+   "about": "Guar Gum is the processed endosperm derivative of guar seed, widely used across oil & gas fracturing, food thickening, textiles, and pharmaceuticals. NCDEX Guar Gum futures track Rajasthan milling output alongside global drilling and food-grade export orders.",
    "sector": "Agri (NCDEX)",
    "exch": "NCDEX",
    "sym": "GUARGUM5",
@@ -368,6 +389,17 @@
   {
    "id": "JEERA",
    "name": "Jeera (Unjha)",
+   "slug": "jeera-unjha",
+   "category": "Spices",
+   "aliases": [
+    "Cumin Seed",
+    "Jeera",
+    "Unjha Jeera",
+    "Jira"
+   ],
+   "deliveryCentre": "Unjha",
+   "seoTitle": "Jeera Price Today (Unjha, NCDEX) — Cumin Futures & Spot",
+   "about": "Jeera (Cumin Seed) is a major Indian rabi spice crop concentrated in Gujarat and Rajasthan, with Unjha serving as the benchmark trading and delivery centre. NCDEX Jeera futures respond to sowing acreage, winter weather, mandi arrivals, and international spice shipments.",
    "sector": "Agri (NCDEX)",
    "exch": "NCDEX",
    "sym": "JEERAUNJHA",
@@ -389,6 +421,16 @@
   {
    "id": "TURMERIC",
    "name": "Turmeric",
+   "slug": "turmeric",
+   "category": "Spices",
+   "aliases": [
+    "Haldi",
+    "Nizamabad Turmeric",
+    "Turmeric Farmer Polished"
+   ],
+   "deliveryCentre": "Nizamabad",
+   "seoTitle": "Turmeric (Haldi) Price Today (NCDEX) — Futures & Spot",
+   "about": "Turmeric (Haldi) futures on NCDEX reference farmer-polished turmeric delivered at Nizamabad, serving major growing belts in Telangana, Maharashtra, Andhra Pradesh, and Tamil Nadu. Prices track carry-over stocks, fresh harvest arrivals, and domestic plus export demand.",
    "sector": "Agri (NCDEX)",
    "exch": "NCDEX",
    "sym": "TMCFGRNZM",
@@ -410,6 +452,16 @@
   {
    "id": "DHANIYA",
    "name": "Dhaniya",
+   "slug": "dhaniya",
+   "category": "Spices",
+   "aliases": [
+    "Coriander Seed",
+    "Dhania",
+    "Gondal Dhaniya"
+   ],
+   "deliveryCentre": "Gondal",
+   "seoTitle": "Dhaniya (Coriander) Price Today (NCDEX) — Futures & Spot",
+   "about": "Dhaniya (Coriander Seed) is a rabi spice crop primarily cultivated in Madhya Pradesh, Rajasthan, and Gujarat, with Gondal as the NCDEX basis delivery centre. Daily futures settlement prices reflect mandi arrivals, moisture quality, and seasonal export demand.",
    "sector": "Agri (NCDEX)",
    "exch": "NCDEX",
    "sym": "DHANIYA",
@@ -431,6 +483,16 @@
   {
    "id": "CASTOR",
    "name": "Castor Seed",
+   "slug": "castor-seed",
+   "category": "Oilseeds & Feed",
+   "aliases": [
+    "Castor",
+    "Deesa Castor Seed",
+    "Arandi"
+   ],
+   "deliveryCentre": "Deesa",
+   "seoTitle": "Castor Seed Price Today (NCDEX) — Futures, Spot & Expiry",
+   "about": "Castor Seed is a key non-edible industrial oilseed heavily produced in Gujarat and Rajasthan, with Deesa as the NCDEX delivery hub. Futures prices reflect crusher margins, castor oil export flows, and regional crop conditions.",
    "sector": "Agri (NCDEX)",
    "exch": "NCDEX",
    "sym": "CASTOR",
@@ -452,6 +514,17 @@
   {
    "id": "COCUDAKL",
    "name": "Cotton Seed Oilcake",
+   "slug": "cotton-seed-oilcake",
+   "category": "Oilseeds & Feed",
+   "aliases": [
+    "Cocudakl",
+    "Kapas Khali",
+    "Cottonseed Cake",
+    "Akola Oilcake"
+   ],
+   "deliveryCentre": "Akola",
+   "seoTitle": "Cotton Seed Oilcake Price Today (NCDEX) — Cocudakl Rate",
+   "about": "Cotton Seed Oilcake (Cocudakl / Kapas Khali) is a protein-rich cattle feed byproduct derived from crushing cottonseed, with Akola in Maharashtra as the NCDEX basis delivery hub. Prices are driven by cotton ginning pace, dairy feed demand, and competing oilmeal rates.",
    "sector": "Agri (NCDEX)",
    "exch": "NCDEX",
    "sym": "COCUDAKL",
@@ -469,6 +542,16 @@
   {
    "id": "PEPPER",
    "name": "Black Pepper",
+   "slug": "black-pepper",
+   "category": "Spices",
+   "aliases": [
+    "Pepper",
+    "Kali Mirch",
+    "Kochi Black Pepper"
+   ],
+   "deliveryCentre": "Kochi",
+   "seoTitle": "Black Pepper Price Today (NCDEX) — Kochi Futures & Spot",
+   "about": "Black Pepper (Kali Mirch) futures on NCDEX are quoted in ₹/kg with Kochi as the basis delivery centre, tracking production across Kerala, Karnataka, and Tamil Nadu alongside global pepper supply from Vietnam and Brazil.",
    "sector": "Agri (NCDEX)",
    "exch": "NCDEX",
    "sym": "PEPPER",

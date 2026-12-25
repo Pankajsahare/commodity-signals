@@ -9,32 +9,82 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import IST, http_get, http_json, load_config, now_ist  # noqa: E402
 
 HIST = os.environ.get("HIST_DIR", "hist")
+NCDEX_META_DIR = os.path.join(HIST, "_ncdex_meta")
 NCDEX_UDIFF_START = datetime.date(2024, 7, 8)  # याआधीचं format वेगळं आहे
+NODATA_RETRY_DAYS = 14  # तात्पुरत्या HTML/network error किंवा उशिरा publish साठी 14 दिवस retry
+
+
+def _fnum(v, default=0.0):
+    try:
+        return float(v) if v not in (None, "") else default
+    except ValueError:
+        return default
 
 
 def ncdex_day(d):
-    # NCDEX zip मधली जुन्या-format ची CSV (FO_ddmmyy_FINAL.csv) वाचतो → {symbol: [contract rows]}
+    # NCDEX zip मधून UDiFF (BhavCopy_NCD_CO_*.csv) primary + जुनी FO_*.csv (delivery centre + fallback).
+    # Returns {"contracts": {sym: [[exp,o,h,l,c,oi,vol], ...]}, "meta": {sym: [[exp,stl,prev,spot,doi,val,tx,lot,centre], ...]}}
     url = ("https://www.ncdex.com/markets/bhavcopy?file_type_both=final&type_both=bhavcopy&bhavcopy_for=both"
            "&filedate_both=%s&format_both=csv_file" % d.isoformat())
-    b = http_get(url, {"Referer": "https://www.ncdex.com/markets/bhavcopy"}, timeout=40)
+    b = http_get(url, {"Referer": "https://www.ncdex.com/markets/bhavcopy", "Accept": "application/zip,*/*"}, timeout=40)
     if b[:2] != b"PK":
-        return None  # सुट्टी / file नाही
+        print("  NCDEX %s: non-zip response (%d bytes)" % (d, len(b)))
+        return None  # सुट्टी / file अजून नाही / तात्पुरता block
     z = zipfile.ZipFile(io.BytesIO(b))
-    names = [n for n in z.namelist() if n.upper().startswith("FO_")]
-    if not names:
+    names = z.namelist()
+    fo_names = [n for n in names if n.upper().startswith("FO_")]
+    ud_names = [n for n in names if n.upper().startswith("BHAVCOPY_") and n.upper().endswith(".CSV")]
+    if not fo_names and not ud_names:
         return None
-    out = {}
-    for r in csv.reader(io.TextIOWrapper(z.open(names[0]), encoding="utf-8", errors="ignore")):
-        if len(r) < 18 or not r[0].startswith("FUT"):
-            continue
-        try:
-            m, dd, yy = r[2].split("/")
-            exp = "%s-%02d-%02d" % (yy, int(m), int(dd))
-            o, h, l, c = (float(r[i] or 0) for i in (8, 9, 10, 11))
-            out.setdefault(r[1].strip(), []).append([exp, o, h, l, c, float(r[16] or 0), float(r[12] or 0)])
-        except ValueError:
-            continue
-    return out
+
+    centres = {}
+    fo_contracts = {}
+    if fo_names:
+        for r in csv.reader(io.TextIOWrapper(z.open(fo_names[0]), encoding="utf-8", errors="ignore")):
+            if len(r) < 18 or not r[0].startswith("FUT"):
+                continue
+            try:
+                m, dd, yy = r[2].split("/")
+                exp = "%s-%02d-%02d" % (yy, int(m), int(dd))
+                sym = r[1].strip()
+                o, h, l, c = (_fnum(r[i]) for i in (8, 9, 10, 11))
+                centre = r[6].strip().title() if r[6].strip() else ""
+                if centre:
+                    centres[(sym, exp)] = centre
+                    centres.setdefault((sym, "*"), centre)
+                fo_contracts.setdefault(sym, []).append([exp, o, h, l, c, _fnum(r[16]), _fnum(r[12])])
+            except ValueError:
+                continue
+
+    out, meta_out = {}, {}
+    if ud_names:
+        for r in csv.DictReader(io.TextIOWrapper(z.open(ud_names[0]), encoding="utf-8", errors="ignore")):
+            if (r.get("FinInstrmTp") or "").strip() != "COF":
+                continue
+            sym = (r.get("TckrSymb") or "").strip()
+            exp = (r.get("XpryDt") or "").strip()
+            if not sym or len(exp) != 10:
+                continue
+            o = _fnum(r.get("OpnPric"))
+            h = _fnum(r.get("HghPric"))
+            l = _fnum(r.get("LwPric"))
+            c = _fnum(r.get("ClsPric")) or _fnum(r.get("SttlmPric"))
+            oi = _fnum(r.get("OpnIntrst"))
+            vol = _fnum(r.get("TtlTradgVol"))
+            stl = _fnum(r.get("SttlmPric")) or c
+            prev = _fnum(r.get("PrvsClsgPric"))
+            spot = _fnum(r.get("UndrlygPric"))
+            doi = _fnum(r.get("ChngInOpnIntrst"))
+            val = _fnum(r.get("TtlTrfVal"))
+            tx = int(_fnum(r.get("TtlNbOfTxsExctd")))
+            lot = _fnum(r.get("NewBrdLotQty"))
+            centre = centres.get((sym, exp)) or centres.get((sym, "*"), "")
+            out.setdefault(sym, []).append([exp, o, h, l, c, oi, vol])
+            meta_out.setdefault(sym, []).append([exp, stl, prev, spot, doi, val, tx, lot, centre])
+
+    if not out:
+        out = fo_contracts
+    return {"contracts": out, "meta": meta_out}
 
 
 MON = {m: i + 1 for i, m in enumerate("JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split())}
@@ -67,50 +117,101 @@ def mcx_day(d):
 
 
 def done_dates(exch):
+    # Returns {iso_date: status} — last status wins if a date was retried.
     p = os.path.join(HIST, "_dates_%s.txt" % exch)
     if not os.path.exists(p):
-        return set()
+        return {}
+    out = {}
     with open(p) as f:
-        return set(x.strip() for x in f if x.strip())
+        for line in f:
+            parts = line.strip().split()
+            if parts:
+                out[parts[0]] = parts[1] if len(parts) > 1 else "ok"
+    return out
 
 
 def mark_done(exch, d, status):
-    with open(os.path.join(HIST, "_dates_%s.txt" % exch), "a") as f:
-        f.write("%s %s\n" % (d.isoformat(), status))
+    # Rewrite cleanly in sorted order (one line per date) so retries never duplicate lines.
+    states = done_dates(exch)
+    states[d.isoformat()] = status
+    p = os.path.join(HIST, "_dates_%s.txt" % exch)
+    with open(p, "w", newline="\n") as f:
+        for k in sorted(states):
+            f.write("%s %s\n" % (k, states[k]))
+
+
+def _existing_keys(path):
+    if not os.path.exists(path):
+        return set()
+    with open(path, newline="") as f:
+        return {(r.get("date", ""), r.get("exp", "")) for r in csv.DictReader(f)}
 
 
 def append_rows(cid, d, contracts):
     p = os.path.join(HIST, cid + ".csv")
     new = not os.path.exists(p)
+    have = set() if new else _existing_keys(p)
+    iso = d.isoformat()
+    to_add = [c for c in sorted(contracts) if (iso, c[0]) not in have]
+    if not to_add and not new:
+        return
     with open(p, "a", newline="") as f:
         w = csv.writer(f)
         if new:
             w.writerow(["date", "exp", "o", "h", "l", "c", "oi", "vol"])
-        for c in sorted(contracts):
-            w.writerow([d.isoformat()] + c)
+        for c in to_add:
+            w.writerow([iso] + c)
+
+
+def append_meta(cid, d, meta_rows):
+    os.makedirs(NCDEX_META_DIR, exist_ok=True)
+    p = os.path.join(NCDEX_META_DIR, cid + ".csv")
+    new = not os.path.exists(p)
+    have = set() if new else _existing_keys(p)
+    iso = d.isoformat()
+    to_add = [m for m in sorted(meta_rows) if (iso, m[0]) not in have]
+    if not to_add and not new:
+        return
+    with open(p, "a", newline="") as f:
+        w = csv.writer(f)
+        if new:
+            w.writerow(["date", "exp", "stl", "prev", "spot", "doi", "val", "tx", "lot", "centre"])
+        for m in to_add:
+            w.writerow([iso] + m)
 
 
 def run_day(d, cfg, fetchers):
+    today = now_ist().date()
     for exch, fn in fetchers.items():
-        done = {x.split()[0] for x in done_dates(exch)}
-        if d.isoformat() in done:
+        states = done_dates(exch)
+        st = states.get(d.isoformat())
+        if st == "ok":
+            continue
+        # Recent nodata entries are retried (in case of late publish or transient non-zip error)
+        if st == "nodata" and (today - d).days > NODATA_RETRY_DAYS:
             continue
         try:
-            data = fn(d)
+            payload = fn(d)
         except Exception as e:  # noqa: BLE001
             print("  %s %s error: %s" % (exch, d, str(e)[:120]))
             continue  # network error → पुढच्या run मध्ये पुन्हा प्रयत्न
-        if data is None:
+        if payload is None:
             # आजची file अजून publish झाली नसेल → mark करत नाही (पुढच्या run मध्ये पुन्हा)
-            if d < now_ist().date() and (exch == "NCDEX" or os.environ.get("MCX_RELAY_URL")):
+            if d < today and (exch == "NCDEX" or os.environ.get("MCX_RELAY_URL")):
                 mark_done(exch, d, "nodata")
             continue
+        if isinstance(payload, dict) and "contracts" in payload:
+            data, meta = payload["contracts"], payload.get("meta", {})
+        else:
+            data, meta = payload, {}
         n = 0
         for c in cfg["commodities"]:
             if c["exch"] == exch and c["sym"] in data:
                 append_rows(c["id"], d, data[c["sym"]])
+                if c["sym"] in meta:
+                    append_meta(c["id"], d, meta[c["sym"]])
                 n += 1
-        mark_done(exch, d, "ok")
+        mark_done(exch, d, "ok" if n > 0 else "nodata")
         print("  %s %s: %d commodities" % (exch, d, n))
 
 

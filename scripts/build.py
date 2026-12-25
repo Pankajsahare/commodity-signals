@@ -7,6 +7,7 @@ from zoneinfo import ZoneInfo
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import IST, load_config, now_ist, read_json, write_json, yahoo_chart  # noqa: E402
+from public_pages import build_public  # noqa: E402
 from signals import analyse, atr_series, ema_series, rsi_series  # noqa: E402
 
 HIST = os.environ.get("HIST_DIR", "hist")
@@ -71,7 +72,7 @@ def ydaily(res):
 def trade_date(t, meta):
     # Futures चा trading day: exchange वेळ + 6 तास (संध्याकाळी 6 ET ला पुढचा दिवस सुरू होतो)
     off = (meta or {}).get("gmtoffset", 0)
-    return datetime.datetime.utcfromtimestamp(t + off + 6 * 3600).date().isoformat()
+    return datetime.datetime.fromtimestamp(t + off + 6 * 3600, datetime.timezone.utc).date().isoformat()
 
 
 # ---------- Indicators ----------
@@ -250,7 +251,7 @@ def main():
     except Exception as e:  # noqa: BLE001
         print("  warn: Angel login", str(e)[:120])
 
-    rows, details, snap, expiries = [], {}, [], []
+    rows, details, expiries = [], {}, []
     for c in cfg["commodities"]:
         cid = c["id"]
         h = load_hist(cid)
@@ -356,9 +357,6 @@ def main():
                "atrPct": round(atr / price * 100, 2) if atr else None, "pivot": pivots(ref[2], ref[3], ref[4])["P"],
                "fresh": fresh, "src": " + ".join(src), "verifyLot": c.get("verifyLot", False)}
         rows.append(row)
-        # Public snapshot: फक्त NCDEX (official public bhavcopy). MCX भाव broker data / अंदाज → फक्त private desk
-        if c["exch"] == "NCDEX":
-            snap.append({k: row[k] for k in ("id", "name", "sector", "exch", "unit", "price", "chgPct", "fresh")})
         details[cid] = {"id": cid, "name": c["name"], "unit": c["unit"], "exch": c["exch"], "lots": c["lots"],
                         "marginPct": c["marginPct"], "tv": c.get("tv"), "verifyLot": c.get("verifyLot", False),
                         "signal": {k: v for k, v in sig.items() if k != "backtest"}, "dailyRsi": rsi_d,
@@ -391,9 +389,7 @@ def main():
                "expiries": sorted(expiries, key=lambda x: x["exp"])}
 
     write_json(os.path.join(OUT, "summary.json"), summary)
-    write_json(os.path.join(SITE, "snapshot.json"),
-               {"updatedAt": now.isoformat(), "usdinr": strip["usdinr"], "rows": snap,
-                "expiries": [e for e in summary["expiries"] if e["exch"] == "NCDEX"]})
+    build_public(cfg, HIST, SITE, now, strip["usdinr"], load_hist, day_ts)
     pw = os.environ.get("DESK_PASSPHRASE")
     if args.plain:
         write_json(os.path.join(SITE, "desk", "data", "summary.json"), summary)
