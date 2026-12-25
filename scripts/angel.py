@@ -28,6 +28,7 @@ class Angel:
     def __init__(self):
         self.key = os.environ["ANGEL_API_KEY"]
         self.jwt = None
+        self._net_fails = 0
 
     def _headers(self):
         h = {"Content-Type": "application/json", "Accept": "application/json", "X-UserType": "USER",
@@ -38,18 +39,31 @@ class Angel:
         return h
 
     def _post(self, path, body, retries=2):
+        import urllib.error
+        if self._net_fails >= 2:
+            raise RuntimeError("Angel API circuit open (repeated timeouts)")
         last = None
         for i in range(retries + 1):
             try:
                 req = urllib.request.Request(BASE + path, data=json.dumps(body).encode(), headers=self._headers())
-                with urllib.request.urlopen(req, timeout=30) as r:
+                with urllib.request.urlopen(req, timeout=12) as r:
                     js = json.loads(r.read().decode())
+                self._net_fails = 0
                 if js.get("status") is False or js.get("success") is False:
                     raise RuntimeError("%s %s" % (js.get("errorcode") or js.get("errorCode"), js.get("message")))
                 return js.get("data")
+            except urllib.error.HTTPError as e:
+                last = e
+                time.sleep(2 * (i + 1))  # HTTP 403/429 rate limit
+            except (urllib.error.URLError, TimeoutError) as e:
+                last = e
+                self._net_fails += 1
+                if self._net_fails >= 2:
+                    break
+                time.sleep(2)
             except Exception as e:  # noqa: BLE001
                 last = e
-                time.sleep(3 * (i + 1))  # rate limit (AB1021/403) साठी थांबून पुन्हा
+                time.sleep(2 * (i + 1))  # rate limit (AB1021/403) साठी थांबून पुन्हा
         raise last
 
     def login(self):
