@@ -1,0 +1,155 @@
+#csnap-hub{
+  --bg:#ffffff;--surface:#f6f8fb;--surface2:#eef2f7;--line:#dce3ec;--line2:#c7d2e0;
+  --text:#14202e;--muted:#525f70;--up:#1759c2;--up-bg:#e8f1ff;--dn:#b84408;--dn-bg:#fff0e8;
+  --ok:#0f7a53;--ok-bg:#e6f6ef;--warn:#9a6700;--warn-bg:#fff6dc;
+  --accent:#1759c2;--accent-soft:#eef4ff;--accent-line:#c5dafc;--shadow:0 1px 3px rgba(20,32,46,.06),0 6px 18px rgba(20,32,46,.04);
+  font:14.5px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  color:var(--text);background:var(--bg);max-width:1200px;margin:0 auto;padding:18px 16px 36px;border-radius:14px;
+}
+#csnap-hub.cs-dark{
+  --bg:#0d131c;--surface:#151e2b;--surface2:#1c2838;--line:#263448;--line2:#33455f;
+  --text:#e6edf6;--muted:#93a4ba;--up:#58a6ff;--up-bg:rgba(88,166,255,.14);--dn:#ff8b52;--dn-bg:rgba(255,139,82,.14);
+  --ok:#3fb984;--ok-bg:rgba(63,185,132,.14);--warn:#e3b341;--warn-bg:rgba(227,179,65,.14);
+  --accent:#58a6ff;--accent-soft:rgba(88,166,255,.10);--accent-line:rgba(88,166,255,.28);--shadow:0 2px 10px rgba(0,0,0,.35);
+}
+#csnap-hub *,#csnap-hub *::before,#csnap-hub *::after{box-sizing:border-box}
+#csnap-hub a{color:var(--accent);text-decoration:none}
+#csnap-hub a:hover{text-decoration:underline}
+#csnap-hub button{font:inherit;color:inherit}
+
+/* Header */
+#csnap-hub .cs-hd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
+#csnap-hub .cs-title{margin:0;font-size:clamp(22px,3vw,29px);line-height:1.18;letter-spacing:-.02em;color:var(--text);font-weight:800}
+#csnap-hub .cs-sub{margin:4px 0 0;color:var(--muted);font-size:13px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+#csnap-hub .cs-live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:4px;vertical-align:middle}
+#csnap-hub .cs-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#csnap-hub .cs-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--text);font-size:12.5px;font-weight:600;cursor:pointer;transition:border-color .15s,background .15s}
+#csnap-hub .cs-btn:hover{border-color:var(--accent);background:var(--accent-soft)}
+#csnap-hub .cs-btn-pri{background:var(--accent);border-color:var(--accent);color:#fff}
+#csnap-hub .cs-btn-pri:hover{filter:brightness(1.06);background:var(--accent)}
+
+/* Tabs */
+#csnap-hub .cs-tabs{display:flex;gap:4px;overflow-x:auto;padding:5px;background:var(--surface);border:1px solid var(--line);border-radius:11px;margin:0 0 18px;scrollbar-width:thin}
+#csnap-hub .cs-tab{flex:0 0 auto;border:0;background:transparent;padding:8px 14px;border-radius:8px;font-size:13.5px;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap;transition:background .15s,color .15s}
+#csnap-hub .cs-tab:hover{color:var(--text);background:var(--surface2)}
+#csnap-hub .cs-tab.on{background:var(--bg);color:var(--accent);box-shadow:var(--shadow)}
+
+/* KPI Strip */
+#csnap-hub .cs-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:0 0 14px}
+#csnap-hub .cs-kpi{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+#csnap-hub .cs-kpi-lbl{font-size:11.5px;text-transform:uppercase;letter-spacing:.45px;color:var(--muted);font-weight:600}
+#csnap-hub .cs-kpi-val{font-size:20px;font-weight:800;margin-top:3px;font-variant-numeric:tabular-nums;color:var(--text)}
+#csnap-hub .cs-kpi-sub{font-size:12px;color:var(--muted);margin-top:2px;font-variant-numeric:tabular-nums}
+#csnap-hub .cs-breadth{display:flex;height:7px;border-radius:4px;overflow:hidden;background:var(--line);margin-top:8px}
+#csnap-hub .cs-breadth i{display:block;height:100%}
+#csnap-hub .cs-breadth i.u{background:var(--up)}
+#csnap-hub .cs-breadth i.d{background:var(--dn)}
+#csnap-hub .cs-breadth i.f{background:var(--muted);opacity:.4}
+
+/* Badges */
+#csnap-hub .up{color:var(--up);font-weight:700}
+#csnap-hub .dn{color:var(--dn);font-weight:700}
+#csnap-hub .mut{color:var(--muted)}
+#csnap-hub .cs-badge{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:999px;font-size:11.5px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+#csnap-hub .cs-badge.up{background:var(--up-bg);color:var(--up)}
+#csnap-hub .cs-badge.dn{background:var(--dn-bg);color:var(--dn)}
+#csnap-hub .cs-badge.neu{background:var(--surface2);color:var(--muted)}
+#csnap-hub .cs-badge.ok{background:var(--ok-bg);color:var(--ok)}
+#csnap-hub .cs-badge.warn{background:var(--warn-bg);color:var(--warn)}
+
+/* Panels & Section Titles */
+#csnap-hub .cs-sec{margin:20px 0 10px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+#csnap-hub .cs-sec h2{margin:0;font-size:17px;font-weight:700;color:var(--text)}
+#csnap-hub .cs-sec-lbl{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.55px;color:var(--muted);margin-bottom:8px}
+#csnap-hub .cs-panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px}
+#csnap-hub .cs-movers{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;margin:0 0 16px}
+#csnap-hub .cs-mrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
+#csnap-hub .cs-mrow:last-child{border-bottom:0}
+#csnap-hub .cs-mlink{background:0;border:0;padding:0;color:var(--text);font-weight:600;cursor:pointer;text-align:left}
+#csnap-hub .cs-mlink:hover{color:var(--accent);text-decoration:underline}
+
+/* Toolbar & Pills */
+#csnap-hub .cs-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+#csnap-hub .cs-search{flex:1;min-width:210px;max-width:340px;padding:8px 12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--text);font:inherit;font-size:13.5px}
+#csnap-hub .cs-search:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+#csnap-hub .cs-pills{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#csnap-hub .cs-pill{border:1px solid var(--line);background:var(--surface);color:var(--text);padding:5px 11px;border-radius:999px;font-size:12.5px;font-weight:600;cursor:pointer;transition:all .15s}
+#csnap-hub .cs-pill:hover{border-color:var(--accent)}
+#csnap-hub .cs-pill.on{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* Cards */
+#csnap-hub .cs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:12px}
+#csnap-hub .cs-card{background:var(--bg);border:1px solid var(--line);border-radius:13px;padding:14px;cursor:pointer;transition:border-color .15s,transform .15s,box-shadow .15s;display:flex;flex-direction:column;gap:8px;text-align:left}
+#csnap-hub .cs-card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:var(--shadow)}
+#csnap-hub .cs-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+#csnap-hub .cs-cname{font-size:15.5px;font-weight:700;color:var(--text);line-height:1.25}
+#csnap-hub .cs-cmeta{font-size:11.5px;color:var(--muted)}
+#csnap-hub .cs-cprice{font-size:23px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:var(--text);display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+#csnap-hub .cs-cprice small{font-size:12px;font-weight:600;color:var(--muted)}
+#csnap-hub .cs-cfoot{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--muted);padding-top:6px;border-top:1px solid var(--line)}
+#csnap-hub .cs-tags{display:flex;flex-wrap:wrap;gap:5px}
+#csnap-hub .cs-rng{position:relative;height:5px;background:var(--surface2);border-radius:4px;margin:2px 0}
+#csnap-hub .cs-rng b{position:absolute;top:-3px;width:4px;height:11px;border-radius:2px;background:var(--accent);transform:translateX(-50%)}
+#csnap-hub .cs-spark{width:100%;height:38px;display:block}
+
+/* Tables */
+#csnap-hub .cs-tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+#csnap-hub table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+#csnap-hub th,#csnap-hub td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+#csnap-hub th:first-child,#csnap-hub td:first-child{text-align:left}
+#csnap-hub th{background:var(--surface);color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.35px;font-weight:700;position:sticky;top:0}
+#csnap-hub th.sort{cursor:pointer;user-select:none}
+#csnap-hub th.sort:hover{color:var(--accent)}
+#csnap-hub tr:last-child td{border-bottom:0}
+#csnap-hub tbody tr:hover{background:var(--surface)}
+
+/* Charts */
+#csnap-hub .cs-chart-wrap{position:relative;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px}
+#csnap-hub .cs-chart-svg{width:100%;height:auto;display:block;overflow:visible}
+#csnap-hub .cs-tip{position:absolute;pointer-events:none;background:var(--text);color:var(--bg);padding:7px 10px;border-radius:8px;font-size:12px;line-height:1.4;box-shadow:0 6px 20px rgba(0,0,0,.22);z-index:10;white-space:nowrap;display:none}
+#csnap-hub .cs-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted);margin-top:8px;align-items:center}
+#csnap-hub .cs-legend label{display:inline-flex;align-items:center;gap:5px;cursor:pointer;user-select:none}
+#csnap-hub .cs-sw{display:inline-block;width:12px;height:3px;border-radius:2px}
+
+/* Seasonality */
+#csnap-hub .cs-season{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;align-items:end;min-height:120px;padding-top:12px}
+#csnap-hub .cs-season div{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--muted)}
+#csnap-hub .cs-season i{display:block;width:72%;max-width:30px;border-radius:4px 4px 0 0}
+#csnap-hub .cs-season i.u{background:var(--up)}
+#csnap-hub .cs-season i.d{background:var(--dn)}
+#csnap-hub .cs-season i.n{background:var(--line)}
+#csnap-hub .cs-season small{font-size:10.5px;font-variant-numeric:tabular-nums;font-weight:600}
+
+/* Analytics Split */
+#csnap-hub .cs-2col{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+#csnap-hub .cs-hbar-row{display:grid;grid-template-columns:125px 1fr 78px;gap:10px;align-items:center;padding:6px 0;font-size:13px}
+#csnap-hub .cs-hbar-track{position:relative;height:14px;background:var(--surface2);border-radius:4px;overflow:hidden}
+#csnap-hub .cs-hbar-mid{position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--line2)}
+#csnap-hub .cs-hbar-fill{position:absolute;top:2px;bottom:2px;border-radius:3px}
+
+/* Calculators */
+#csnap-hub .cs-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin-bottom:14px}
+#csnap-hub .cs-field label{display:block;font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.35px;margin-bottom:5px}
+#csnap-hub .cs-field select,#csnap-hub .cs-field input{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font:inherit;font-size:14px}
+#csnap-hub .cs-field select:focus,#csnap-hub .cs-field input:focus{outline:none;border-color:var(--accent)}
+
+/* FAQ */
+#csnap-hub .cs-faq details{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:8px}
+#csnap-hub .cs-faq summary{cursor:pointer;font-weight:700;color:var(--text);font-size:14px}
+#csnap-hub .cs-faq p{margin:8px 0 0;font-size:13.5px;color:var(--muted)}
+
+/* Footer CTA & Disclaimer */
+#csnap-hub .cs-cta{margin-top:24px;padding:16px 18px;border-radius:13px;background:var(--accent-soft);border:1px solid var(--accent-line);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+#csnap-hub .cs-cta-btns{display:flex;flex-wrap:wrap;gap:8px}
+#csnap-hub .cs-disc{margin-top:14px;font-size:12px;color:var(--muted);line-height:1.55;border-top:1px solid var(--line);padding-top:12px}
+#csnap-hub .cs-empty{padding:36px 16px;text-align:center;color:var(--muted);background:var(--surface);border:1px dashed var(--line2);border-radius:12px}
+
+@media(max-width:680px){
+  #csnap-hub{padding:12px 10px 28px}
+  #csnap-hub .cs-season{grid-template-columns:repeat(6,minmax(0,1fr));row-gap:14px}
+  #csnap-hub .cs-hbar-row{grid-template-columns:98px 1fr 68px;font-size:12px}
+}
+@media print{
+  #csnap-hub .cs-actions,#csnap-hub .cs-tabs,#csnap-hub .cs-bar,#csnap-hub .cs-cta{display:none!important}
+  #csnap-hub{max-width:none;padding:0;background:#fff;color:#000}
+}
