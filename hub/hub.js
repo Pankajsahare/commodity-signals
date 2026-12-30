@@ -249,6 +249,26 @@
       "</div></div>";
   }
 
+  function renderIndices() {
+    var ind = state.idx && state.idx.indices;
+    if (!ind) return "";
+    var keys = ["NDEX", "FINNDEX"].filter(function (k) { return ind[k] && ind[k].value != null; });
+    if (!keys.length) return "";
+    return '<div class="cs-idx-strip">' + keys.map(function (k) {
+      var x = ind[k];
+      var up = (x.chgPct || 0) >= 0;
+      var cls = up ? "up" : "dn";
+      var stCls = String(x.status || "").toLowerCase() === "open" ? "ok" : "neu";
+      return '<div class="cs-idx-card">' +
+        '<div><div class="cs-idx-name">NCDEX ' + esc(k) +
+        (x.status ? ' <span class="cs-badge ' + stCls + '" style="font-size:10px;padding:1px 6px">' + esc(x.status) + "</span>" : "") +
+        '</div><div class="cs-idx-meta">O ' + esc(fmtN(x.open, 2)) + " · L " + esc(fmtN(x.low, 2)) + " – H " + esc(fmtN(x.high, 2)) + "</div></div>" +
+        '<div class="cs-idx-val"><strong>' + esc(fmtN(x.value, 2)) + '</strong>' +
+        '<div class="cs-idx-chg ' + cls + '">' + (up ? "▲ +" : "▼ ") + fmtN(x.chgAbs, 2) + " (" + (up ? "+" : "") + Number(x.chgPct || 0).toFixed(2) + "%)</div></div>" +
+        "</div>";
+    }).join("") + "</div>";
+  }
+
   function renderTabs() {
     var tabs = [
       ["overview", "Market Overview"],
@@ -822,7 +842,7 @@
     else if (state.tab === "expiry") body = renderExpiry();
     else if (state.tab === "calculators") body = renderCalculators();
 
-    root.innerHTML = renderHeader() + renderTabs() + body + renderFooter();
+    root.innerHTML = renderHeader() + renderIndices() + renderTabs() + body + renderFooter();
     if (state.tab === "deep-dive" && state.details[state.selectedSlug]) mountMainChart();
     bindEvents();
   }
