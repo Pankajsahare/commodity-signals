@@ -7,7 +7,7 @@ on:
   workflow_dispatch: {}
   push:
     branches: [main]
-    paths: ["desk/**", "scripts/**", "config/**", "index.html", ".github/workflows/desk-build.yml"]
+    paths: ["desk/**", "hub/**", "scripts/**", "config/**", "index.html", ".github/workflows/desk-build.yml"]
 permissions:
   contents: read
   pages: write
@@ -52,10 +52,11 @@ jobs:
         run: python scripts/alerts.py --alerts
       - name: Prepare site
         run: |
-          mkdir -p _site/desk
+          mkdir -p _site/desk _site/hub
           cp icon.svg sw.js _site/
           [ -f _site/index.html ] || cp index.html _site/
           cp desk/desk.js desk/desk.css desk/index.html _site/desk/
+          [ -d hub ] && cp hub/hub.css hub/hub.js _site/hub/ || true
           [ -f wordpress/commodity-hub-standalone.html ] && cp wordpress/commodity-hub-standalone.html _site/hub.html || true
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
