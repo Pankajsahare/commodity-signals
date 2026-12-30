@@ -30,6 +30,14 @@
 
 /* Tabs */
 #csnap-hub .cs-tabs{display:flex;gap:4px;overflow-x:auto;padding:5px;background:var(--surface);border:1px solid var(--line);border-radius:11px;margin:0 0 18px;scrollbar-width:thin}
+/* NCDEX Indices Strip */
+#csnap-hub .cs-idx-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin:0 0 14px}
+#csnap-hub .cs-idx-card{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-left:3.5px solid var(--accent);border-radius:11px;padding:10px 14px}
+#csnap-hub .cs-idx-name{font-size:12px;font-weight:800;letter-spacing:.5px;color:var(--text);display:flex;align-items:center;gap:6px}
+#csnap-hub .cs-idx-meta{font-size:11.5px;color:var(--muted);margin-top:2px;font-variant-numeric:tabular-nums}
+#csnap-hub .cs-idx-val{text-align:right;font-variant-numeric:tabular-nums}
+#csnap-hub .cs-idx-val strong{display:block;font-size:19px;font-weight:800;color:var(--text);line-height:1.15}
+#csnap-hub .cs-idx-chg{font-size:12px;font-weight:700;margin-top:2px}
 #csnap-hub .cs-tab{flex:0 0 auto;border:0;background:transparent;padding:8px 14px;border-radius:8px;font-size:13.5px;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap;transition:background .15s,color .15s}
 #csnap-hub .cs-tab:hover{color:var(--text);background:var(--surface2)}
 #csnap-hub .cs-tab.on{background:var(--bg);color:var(--accent);box-shadow:var(--shadow)}
