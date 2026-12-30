@@ -20,10 +20,45 @@ import json
 import os
 import re
 import statistics
+import urllib.request
 from collections import defaultdict
 
 PUBLIC_HUB_URL = "https://www.advisor4u.in/commodity-market-snapshot/"
+NCDEX_INDICES_URL = "https://www.ncdex.com/index/latest"
 MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+
+
+def _fetch_ncdex_indices():
+    """Fetch official NCDEX NDEX / FINNDEX snapshot; fail gracefully to None."""
+    try:
+        req = urllib.request.Request(
+            NCDEX_INDICES_URL,
+            headers={"User-Agent": "Mozilla/5.0 (compatible; SahareWealthPublicHub/1.0)", "Accept": "application/json"},
+        )
+        with urllib.request.urlopen(req, timeout=8) as resp:
+            raw = json.loads(resp.read().decode("utf-8", errors="replace"))
+        if not isinstance(raw, dict) or not raw.get("success"):
+            return None
+        out = {}
+        for key in ("NDEX", "FINNDEX"):
+            blk = raw.get(key)
+            if not isinstance(blk, dict):
+                continue
+            out[key] = {
+                "name": key,
+                "value": _r2(_fnum(blk.get("value"))),
+                "open": _r2(_fnum(blk.get("open"))),
+                "high": _r2(_fnum(blk.get("high"))),
+                "low": _r2(_fnum(blk.get("low"))),
+                "close": _r2(_fnum(blk.get("close"))),
+                "chgAbs": _r2(_fnum(blk.get("absolute_change"))),
+                "chgPct": _r2(_fnum(blk.get("percentage_change"))),
+                "status": str(blk.get("streaming_status") or "").strip(),
+                "timestamp": str(blk.get("timestamp") or "").strip(),
+            }
+        return out or None
+    except Exception:
+        return None
 
 
 def _slugify(text):
@@ -828,6 +863,14 @@ def build_public(cfg, hist_dir, site_dir, now, usdinr, load_hist_fn, day_ts_fn):
         "rows": snap_rows,
         "expiries": near_expiries,
     })
+    ncdex_indices = _fetch_ncdex_indices()
+    if ncdex_indices:
+        index_data["indices"] = ncdex_indices
+        _write_json(os.path.join(site_dir, "public", "indices.json"), {
+            "updatedAt": now.isoformat(),
+            "source": NCDEX_INDICES_URL,
+            "indices": ncdex_indices,
+        })
     _write_json(os.path.join(site_dir, "public", "index.json"), index_data)
     for slug, detail in details_by_slug.items():
         _write_json(os.path.join(site_dir, "public", "commodities", f"{slug}.json"), detail)
